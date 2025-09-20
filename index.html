@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator mo boss, ILY!</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+        }
+        
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #8a2be2, #9370db, #da70d6);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .header {
+            text-align: center;
+            margin: 20px 0;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+        }
+        
+        .header h2 {
+            font-size: 1.5rem;
+            font-weight: normal;
+        }
+        
+        .calculator-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            max-width: 1200px;
+            width: 100%;
+            margin: 20px 0;
+        }
+        
+        .calculator {
+            width: 400px;
+            background: rgba(255, 230, 238, 0.95);
+            border-radius: 25px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(106, 13, 173, 0.6);
+            border: 4px solid #ff8efb;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .pig-face {
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 80px;
+            background: #ffb6fa;
+            border-radius: 50%;
+            z-index: 2;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .pig-ear {
+            position: absolute;
+            width: 35px;
+            height: 35px;
+            background: #ffb6fa;
+            border-radius: 50%;
+            z-index: 1;
+        }
+        
+        .pig-ear-left {
+            top: -30px;
+            left: 30px;
+        }
+        
+        .pig-ear-right {
+            top: -30px;
+            right: 30px;
+        }
+        
+        .pig-nose {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 45px;
+            height: 30px;
+            background: #ff8efb;
+            border-radius: 50%;
+            z-index: 3;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .pig-nose::before, .pig-nose::after {
+            content: "";
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #ba55d3;
+            border-radius: 50%;
+            top: 10px;
+        }
+        
+        .pig-nose::before {
+            left: 8px;
+        }
+        
+        .pig-nose::after {
+            right: 8px;
+        }
+        
+        .pig-tail {
+            position: absolute;
+            bottom: -20px;
+            right: -20px;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: #ffb6fa;
+            z-index: 1;
+        }
+        
+        .pig-tail::before {
+            content: "";
+            position: absolute;
+            top: -15px;
+            right: 15px;
+            width: 35px;
+            height: 55px;
+            border-radius: 50%;
+            background: #ffb6fa;
+            transform: rotate(45deg);
+        }
+        
+        .calculator-title {
+            text-align: center;
+            color: #8a2be2;
+            margin: 30px 0 20px;
+            font-size: 1.8rem;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        
+        .display {
+            background: linear-gradient(to right, #e6e6fa, #faf0fa);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: right;
+            font-size: 36px;
+            min-height: 120px;
+            border: 3px solid #da70d6;
+            box-shadow: inset 3px 3px 8px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+            white-space: nowrap;
+            font-family: 'Courier New', monospace;
+            color: #8a2be2;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+        
+        .display::before {
+            content: "🐷";
+            position: absolute;
+            left: 35px;
+            font-size: 28px;
+        }
+        
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+        
+        button {
+            padding: 18px;
+            border: none;
+            border-radius: 20px;
+            background: linear-gradient(145deg, #ffcdff, #ffb6fa);
+            color: #8a2be2;
+            font-size: 22px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid #da70d6;
+            box-shadow: 3px 3px 8px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        button:hover {
+            background: linear-gradient(145deg, #ffb6fa, #ffcdff);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(138, 43, 226, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 5px rgba(138, 43, 226, 0.2);
+        }
+        
+        .operator {
+            background: linear-gradient(145deg, #dda0dd, #da70d6);
+            color: white;
+            font-size: 24px;
+        }
+        
+        .equals {
+            background: linear-gradient(145deg, #ba55d3, #9932cc);
+            color: white;
+            font-size: 26px;
+        }
+        
+        .clear {
+            background: linear-gradient(145deg, #e6e6fa, #d8bfd8);
+        }
+        
+        .history-panel {
+            width: 400px;
+            background: rgba(255, 230, 238, 0.95);
+            border-radius: 25px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(106, 13, 173, 0.6);
+            border: 4px solid #ff8efb;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .history-title {
+            text-align: center;
+            color: #8a2be2;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        
+        .history-content {
+            flex-grow: 1;
+            background: linear-gradient(to right, #e6e6fa, #faf0fa);
+            border-radius: 15px;
+            padding: 20px;
+            border: 3px solid #da70d6;
+            min-height: 400px;
+            max-height: 500px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+        }
+        
+        #history-list {
+            list-style-type: none;
+        }
+        
+        #history-list li {
+            padding: 12px 15px;
+            margin-bottom: 12px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 12px;
+            border-left: 5px solid #8a2be2;
+            font-size: 18px;
+            word-break: break-all;
+        }
+        
+        .history-buttons {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+            gap: 15px;
+        }
+        
+        .history-buttons button {
+            padding: 12px 20px;
+            border-radius: 15px;
+            font-size: 18px;
+        }
+        
+        .floating-pig {
+            position: absolute;
+            font-size: 3rem;
+            z-index: -1;
+            animation: float 8s infinite ease-in-out;
+            opacity: 0.7;
+            text-shadow: 3px 3px 0px rgba(255, 192, 203, 0.6);
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-25px) rotate(5deg); }
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: white;
+            font-size: 1.1rem;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+        
+        @media (max-width: 900px) {
+            .calculator-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .calculator, .history-panel {
+                width: 100%;
+                max-width: 500px;
+            }
+        }
+        
+        @media (max-width: 500px) {
+            .header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .display {
+                font-size: 28px;
+                min-height: 90px;
+                padding: 15px;
+            }
+            
+            button {
+                padding: 14px;
+                font-size: 18px;
+            }
+            
+            .operator {
+                font-size: 20px;
+            }
+            
+            .equals {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating pigs in background -->
+    <div class="floating-pig" style="top: 5%; left: 5%;">🐷</div>
+    <div class="floating-pig" style="top: 15%; right: 10%;">🐖</div>
+    <div class="floating-pig" style="bottom: 25%; left: 10%;">🐷</div>
+    <div class="floating-pig" style="bottom: 10%; right: 5%;">🐖</div>
+    <div class="floating-pig" style="top: 30%; left: 20%;">🐷</div>
+    
+    <div class="header">
+        <h1>Babijuu's Calculator</h1>
+        <h2>Oink oink!</h2>
+    </div>
+    
+    <div class="calculator-container">
+        <div class="calculator">
+            <!-- Pig design elements -->
+            <div class="pig-face"></div>
+            <div class="pig-ear pig-ear-left"></div>
+            <div class="pig-ear pig-ear-right"></div>
+            <div class="pig-nose"></div>
+            <div class="pig-tail"></div>
+            
+            <div class="calculator-title">Calculator</div>
+            
+            <div class="display" id="display">0</div>
+            
+            <div class="buttons">
+                <button class="clear" onclick="clearAll()">AC</button>
+                <button onclick="backspace()">⌫</button>
+                <button onclick="appendToDisplay('(')">(</button>
+                <button onclick="appendToDisplay(')')">)</button>
+                
+                <button onclick="appendToDisplay('7')">7</button>
+                <button onclick="appendToDisplay('8')">8</button>
+                <button onclick="appendToDisplay('9')">9</button>
+                <button class="operator" onclick="appendToDisplay('/')">÷</button>
+                
+                <button onclick="appendToDisplay('4')">4</button>
+                <button onclick="appendToDisplay('5')">5</button>
+                <button onclick="appendToDisplay('6')">6</button>
+                <button class="operator" onclick="appendToDisplay('*')">×</button>
+                
+                <button onclick="appendToDisplay('1')">1</button>
+                <button onclick="appendToDisplay('2')">2</button>
+                <button onclick="appendToDisplay('3')">3</button>
+                <button class="operator" onclick="appendToDisplay('-')">−</button>
+                
+                <button onclick="appendToDisplay('0')">0</button>
+                <button onclick="appendToDisplay('.')">.</button>
+                <button class="equals" onclick="calculate()">=</button>
+                <button class="operator" onclick="appendToDisplay('+')">+</button>
+            </div>
+        </div>
+        
+        <div class="history-panel">
+            <div class="history-title">History</div>
+            <div class="history-content">
+                <ul id="history-list"></ul>
+            </div>
+            <div class="history-buttons">
+                <button onclick="clearHistory()">Clear History</button>
+                
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>Made with ❤️ and 🐷 | Enjoy your calculations darlin!</p>
+    </div>
+
+    <script>
+        let displayValue = '0';
+        let calculationHistory = [];
+        
+        // Initialize the calculator
+        function initCalculator() {
+            updateDisplay();
+            updateHistory();
+        }
+        
+        // Update the display
+        function updateDisplay() {
+            const display = document.getElementById('display');
+            display.textContent = displayValue;
+            // Auto-scroll to the end for long numbers
+            display.scrollLeft = display.scrollWidth;
+        }
+        
+        // Append input to the display
+        function appendToDisplay(value) {
+            if (displayValue === '0' && value !== '.') {
+                displayValue = value;
+            } else {
+                // Prevent multiple decimal points in a number
+                if (value === '.' && displayValue.split(/[\+\-\*\/]/).pop().includes('.')) {
+                    return;
+                }
+                displayValue += value;
+            }
+            updateDisplay();
+        }
+        
+        // Clear the display
+        function clearDisplay() {
+            displayValue = '0';
+            updateDisplay();
+        }
+        
+        // Clear everything including history
+        function clearAll() {
+            clearDisplay();
+            clearHistory();
+        }
+        
+        // Delete the last character
+        function backspace() {
+            if (displayValue.length > 1) {
+                displayValue = displayValue.slice(0, -1);
+            } else {
+                displayValue = '0';
+            }
+            updateDisplay();
+        }
+        
+        // Perform calculation
+        function calculate() {
+            try {
+                const originalExpression = displayValue;
+                // Replace symbols for evaluation
+                const expression = displayValue
+                    .replace(/×/g, '*')
+                    .replace(/÷/g, '/')
+                    .replace(/−/g, '-');
+                
+                const result = eval(expression).toString();
+                
+                // Add to history
+                calculationHistory.push(`${originalExpression} = ${result}`);
+                updateHistory();
+                
+                displayValue = result;
+                updateDisplay();
+            } catch (error) {
+                displayValue = 'Error';
+                updateDisplay();
+                // Reset after error
+                setTimeout(() => {
+                    displayValue = '0';
+                    updateDisplay();
+                }, 1500);
+            }
+        }
+        
+        // Update history display
+        function updateHistory() {
+            const historyList = document.getElementById('history-list');
+            historyList.innerHTML = '';
+            
+            // Show latest 12 calculations
+            const recentHistory = calculationHistory.slice(-12);
+            
+            recentHistory.forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = item;
+                historyList.appendChild(li);
+            });
+            
+            // Auto-scroll to bottom
+            historyList.scrollTop = historyList.scrollHeight;
+        }
+        
+        // Clear history
+        function clearHistory() {
+            calculationHistory = [];
+            updateHistory();
+        }
+        
+        // Initialize calculator on load
+        window.onload = initCalculator;
+        
+        // Add keyboard support
+        document.addEventListener('keydown', function(event) {
+            if (/[0-9]|\.|\+|\-|\*|\/|\(|\)/.test(event.key)) {
+                appendToDisplay(event.key);
+            } else if (event.key === 'Enter' || event.key === '=') {
+                calculate();
+            } else if (event.key === 'Escape') {
+                clearDisplay();
+            } else if (event.key === 'Backspace') {
+                backspace();
+            }
+        });
+    </script>
+</body>
+</html>
